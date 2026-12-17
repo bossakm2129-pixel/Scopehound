@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class AssetType(str, Enum):
@@ -20,8 +20,17 @@ class Asset(BaseModel):
     type: AssetType = AssetType.UNKNOWN
     note: Optional[str] = None
 
+    @field_validator("value")
+    @classmethod
+    def _clean_value(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("Asset value must not be empty.")
+        return v
+
 
 class ProgramPolicy(BaseModel):
+    schema_version: int = 1
     name: str = "Unknown program"
     source_url: str = ""
     fetched_at: str = Field(
@@ -48,6 +57,8 @@ class ScopeDecision(BaseModel):
 
 
 class TestCard(BaseModel):
+    __test__ = False  # stop pytest from trying to collect this model
+
     test_id: str
     asset: str
     category: str
