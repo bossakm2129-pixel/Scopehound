@@ -264,4 +264,19 @@ def parse_html(html: str, url: str) -> ProgramPolicy:
     if "safe harbour" in low_text or "safe harbor" in low_text:
         safe = "Safe-harbour language detected. Read the exact clause in the live policy."
 
-    description =
+    description = " ".join(lines[:12])[:1200]
+
+    return ProgramPolicy(
+        name=title or urlparse(url).netloc,
+        source_url=url,
+        description=description,
+        in_scope=in_scope,
+        out_of_scope=out_scope,
+        allowed_methods=_unique(allowed)[:20],
+        conditional_methods=_unique(conditional)[:20],
+        prohibited_methods=_unique(prohibited)[:30],
+        excluded_findings=_unique(excluded)[:30],
+        rate_limit=rate_limit,
+        safe_harbour=safe,
+        raw_text=text[:50000],
+    )
